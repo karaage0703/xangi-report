@@ -4,13 +4,17 @@ English | [日本語](README.md)
 
 A xangi extension for saving HTML reports created in conversation and reading them on desktop or mobile. HTML is the initial supported format and the default when no format is specified.
 
+<p>
+  <img src="docs/images/xangi-report-cover.png" width="640" alt="xangi-report cover illustration showing a report icon, a report list, and a bar chart">
+</p>
+
 ## Features
 
 - Add HTML, import previous artifacts, and retain originals and previous revisions.
 - Run interactive JavaScript charts, filters, and calculations inside a sandbox separated from management UI.
 - One category and multiple tags, with search, stars, and classification filters.
 - Hide/show the library and resize it by dragging or keyboard. Preferences persist in the browser.
-- Sort by update time, addition time, or title; archive reports and restore them.
+- Sort by update time, creation time, or title; archive reports and restore them.
 - Fit large HTML to width or page, change zoom, and scroll in both directions.
 - Optional manual or automatic Notion saving through a selected xangi agent and user-owned saving skill.
 

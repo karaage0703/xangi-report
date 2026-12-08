@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { listReports } from '../src/listing.mjs';
 import { openStore } from '../src/storage.mjs';
 
-test('list orders by content update, addition or Japanese title and rejects invalid options', async (t) => {
+test('list orders by update time, creation time or Japanese title and rejects invalid options', async (t) => {
   const { call, app } = await setup(t);
   const a = (await call('/api/reports', { ...input, title: 'い' })).data;
   const b = (await call('/api/reports', { ...input, title: 'あ' })).data;

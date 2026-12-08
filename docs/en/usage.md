@@ -21,7 +21,9 @@ Open “絞り込み・並び順” below search to change stars, archive view, 
 
 The reader keeps its title, zoom, details/actions, and expand-view controls on one line. Open “詳細・操作” (⋯) for the full title, timestamps, source, classification, editing, stars, revisions, and archiving. “表示を広げる” temporarily hides the top menu and library; the same button restores them without changing library preferences. Escape also closes details or restores the normal view while focus is in the management UI.
 
-The default order is latest update first. You can also choose newest additions, oldest updates/additions, or title order. Archiving does not change update times. For imported reports, addition time means import time.
+The list and “詳細・操作” show the report’s Created and Updated dates in the browser’s time zone. “詳細・操作” also shows when the selected revision was created. Date labels and formatting appear in English when English is the browser’s preferred language.
+
+Under “絞り込み・並び順”, the default sort is “更新日が新しい順” (newest update first). You can also choose oldest update first, newest or oldest creation first, or title order. The creation date is when the report was registered, including when it was imported. Editing the content or classification changes the update date. Archiving preserves it.
 
 Use “アーカイブ” in the reader to hide a report from the normal list. Select the archived view to find it and choose “アーカイブから戻す” to restore it. The all view includes both. Archiving preserves HTML, revisions, classification, stars, and Notion results and does not trigger AI saving. View and sort preferences persist in this browser.
 
