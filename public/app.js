@@ -1,4 +1,9 @@
 const $ = (id) => document.getElementById(id);
+const englishDates = /^en(?:-|$)/i.test(navigator.language);
+const dateLocale = englishDates ? navigator.language : 'ja-JP';
+const dateLabels = englishDates
+  ? { created: 'Created: ', updated: 'Updated: ', revision: 'Revision created: ' }
+  : { created: '作成日：', updated: '更新日：', revision: '版の作成日時：' };
 const statuses = {
   queued: '保存待ち',
   creating: '保存用会話を準備中',
@@ -309,6 +314,11 @@ $('viewer-zoom').onchange = () => {
   $('report-viewport').scrollTo(0, 0);
   layoutReport();
 };
+function reportDates(report) {
+  const created = new Date(report.created).toLocaleDateString(dateLocale);
+  const updated = new Date(report.updated).toLocaleDateString(dateLocale);
+  return dateLabels.created + created + ' / ' + dateLabels.updated + updated;
+}
 function drawList(filters = {}) {
   const categories = [...new Set(reports.map((r) => r.category).filter(Boolean))].sort();
   filterOptions(
@@ -357,16 +367,14 @@ function drawList(filters = {}) {
     title.textContent = (r.starred ? '★ ' : '') + r.title + (r.archived ? '（アーカイブ）' : '');
     const meta = document.createElement('span');
     meta.textContent =
-      (r.project ? r.project + ' / ' : '') +
-      new Date(r.updated).toLocaleDateString('ja-JP') +
-      ' / 第' +
-      r.revision +
-      '版';
+      (r.project ? r.project + ' / ' : '') + '第' + r.revision + '版';
+    const dates = document.createElement('span');
+    dates.textContent = reportDates(r);
     const classification = document.createElement('span');
     classification.textContent =
       (r.category || '未分類') +
       (r.tags.length ? ' / ' + r.tags.map((tag) => '#' + tag).join(' ') : '');
-    button.append(title, meta, classification);
+    button.append(title, meta, dates, classification);
     button.onclick = () => navigate(r.id);
     $('reports').append(button);
   }
@@ -453,12 +461,14 @@ function drawDetail() {
     (current.category || '未分類') +
     (current.tags.length ? ' / ' + current.tags.map((tag) => '#' + tag).join(' ') : '');
   $('report-origin').textContent = current.origin ? '取込元：' + current.origin.path : '';
+  $('report-dates').textContent = reportDates(current);
   $('report-meta').textContent =
     (current.project ? current.project + ' / ' : '') +
     '第' +
     revision +
     '版 / ' +
-    new Date(artifact.created).toLocaleString('ja-JP');
+    dateLabels.revision +
+    new Date(artifact.created).toLocaleString(dateLocale);
   $('star-button').textContent = current.starred ? '★ スター済み' : '☆ スター';
   $('star-button').setAttribute('aria-pressed', String(current.starred));
   $('archive-button').textContent = current.archived ? 'アーカイブから戻す' : 'アーカイブ';

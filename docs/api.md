@@ -7,7 +7,7 @@
 ## レポート
 
 - GET /health: readiness。
-- GET /api/reports?q=TEXT: タイトル・案件・分類名・タグの部分一致。starredパラメータがあればスターのみ。本文なし。archiveはactive（既定）/archived/all、sortはupdated_desc（既定）/updated_asc/created_desc/created_asc/title_asc。未知の条件は400。同値はIDで順序を固定。
+- GET /api/reports?q=TEXT: タイトル・案件・分類名・タグの部分一致。starredパラメータがあればスターのみ。本文なし。archiveはactive（既定）/archived/all、sortはupdated_desc（更新日時の降順、既定）/updated_asc（更新日時の昇順）/created_desc（作成日時の降順）/created_asc（作成日時の昇順）/title_asc（タイトル順）。未知の条件は400。同値はIDで順序を固定。
 - POST /api/reports: title（必須、200文字）、content（必須）、project（任意、100文字）、sourceNotes（任意、16000文字）、format（省略時html）。201でid/revision等を返す。
 - GET /api/reports/{id}: 現在のcontent、メタデータ、versions、saves。content=0を指定すると最上位のcontentを省略。
 - PUT /api/reports/{id}: 新規と同じ項目にexpectedRevisionを必須追加。既存版保持。競合409。

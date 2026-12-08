@@ -61,10 +61,10 @@
             >
             <label
               >並び順<select id="sort">
-                <option value="updated_desc">更新が新しい順</option>
-                <option value="created_desc">追加が新しい順</option>
-                <option value="updated_asc">更新が古い順</option>
-                <option value="created_asc">追加が古い順</option>
+                <option value="updated_desc">更新日が新しい順</option>
+                <option value="created_desc">作成日が新しい順</option>
+                <option value="updated_asc">更新日が古い順</option>
+                <option value="created_asc">作成日が古い順</option>
                 <option value="title_asc">タイトル順</option>
               </select></label
             >
@@ -154,6 +154,7 @@
             </div>
             <div id="report-details" hidden>
               <h3 id="report-full-title"></h3>
+              <p id="report-dates" class="muted"></p>
               <p id="report-meta" class="muted"></p>
               <p id="report-classification" class="classification-chips"></p>
               <p id="report-origin" class="muted"></p>

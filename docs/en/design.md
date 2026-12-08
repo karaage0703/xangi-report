@@ -45,7 +45,7 @@ Only presentation=1 viewing copies receive a dimension-reporting script. The par
 
 Report IDs, metadata, classification, HTML revisions, and saving results are durable. Classification revisions are independent of content revisions. Explicit import sources are checked by the host; source identity/content hashes prevent duplicates atomically. Changed preview hashes require review. Original files are never edited.
 
-Archive state is independent of content revisions; omitted legacy schema-2 values read as false without rewriting stored data. expectedArchived detects concurrent changes. Archiving preserves timestamps, revisions, classifications, and save results. Normal listings return active reports. Orders include ascending/descending update or addition time and Japanese title order, with IDs breaking ties. Browser preferences retain the view and order.
+Archive state is independent of content revisions; omitted legacy schema-2 values read as false without rewriting stored data. expectedArchived detects concurrent changes. Archiving preserves timestamps, revisions, classifications, and save results. Normal listings return active reports. Orders include ascending/descending update or creation time and Japanese title order, with IDs breaking ties. Browser preferences retain the view and order.
 
 Storage is outside source and scoped by workspace/instance, preserving legacy paths and environment settings. Exact schema-1 backups precede migration to schema 2. Serialized rename, locking, and fail-closed validation prevent silent resets. See [usage](usage.md) for recovery.
 
