@@ -280,24 +280,48 @@ function resetReportSize() {
   viewport.scrollTo(0, 0);
   layoutReport();
 }
+function revealReportFragment(frame, x, y) {
+  if (
+    !Number.isFinite(x) || !Number.isFinite(y) ||
+    x < 0 || x >= frame.offsetWidth || y < 0 || y >= frame.offsetHeight
+  ) return;
+  const viewport = $('report-viewport');
+  const view = viewport.getBoundingClientRect();
+  const rect = frame.getBoundingClientRect();
+  const left = rect.left - view.left + x * (rect.width / frame.offsetWidth);
+  const top = rect.top - view.top + y * (rect.height / frame.offsetHeight);
+  viewport.scrollTo({
+    left: viewport.scrollLeft + (left < 0 || left >= viewport.clientWidth ? left : 0),
+    top: viewport.scrollTop + top,
+    behavior: 'instant',
+  });
+}
 window.addEventListener('message', (event) => {
   const frame = $('report-frame'),
-    size = event.data;
+    data = event.data;
   if (
     !current ||
+    !frame.hasAttribute('src') ||
     event.source !== frame.contentWindow ||
-    size?.type !== 'xangi-report-size' ||
-    size.url !== frame.src ||
-    !Number.isFinite(size.width) ||
-    !Number.isFinite(size.height) ||
-    size.width < 1 ||
-    size.height < 1
-  )
+    event.origin !== 'null' ||
+    typeof data?.url !== 'string' ||
+    data.url.split('#', 1)[0] !== frame.src
+  ) return;
+  if (data.type === 'xangi-report-fragment') {
+    revealReportFragment(frame, data.x, data.y);
     return;
-  if (size.width > reportSize.width + 1)
-    reportSize.minimumWidth = Math.min(12000, Math.ceil(size.width));
-  reportSize.width = Math.max(240, Math.min(12000, Math.ceil(size.width)));
-  reportSize.height = Math.max(240, Math.min(120000, Math.ceil(size.height)));
+  }
+  if (
+    data.type !== 'xangi-report-size' ||
+    !Number.isFinite(data.width) ||
+    !Number.isFinite(data.height) ||
+    data.width < 1 ||
+    data.height < 1
+  ) return;
+  if (data.width > reportSize.width + 1)
+    reportSize.minimumWidth = Math.min(12000, Math.ceil(data.width));
+  reportSize.width = Math.max(240, Math.min(12000, Math.ceil(data.width)));
+  reportSize.height = Math.max(240, Math.min(120000, Math.ceil(data.height)));
   layoutReport();
 });
 let lastViewportWidth = 0;
@@ -482,12 +506,32 @@ function drawDetail() {
     }),
   );
   $('version').value = revision;
+  const older = revision < current.revision;
+  const latest = $('latest-revision');
+  const focusReader = !older && document.activeElement === latest;
+  $('revision-notice').hidden = !older;
+  if (older) {
+    $('revision-notice-text').textContent = englishDates
+      ? 'Viewing revision ' + revision
+      : '第' + revision + '版を表示中';
+    latest.textContent = englishDates
+      ? 'Open latest (revision ' + current.revision + ')'
+      : '最新版（第' + current.revision + '版）を開く';
+    const url = new URL(location.href);
+    url.hash = new URLSearchParams({ report: current.id });
+    latest.href = url.href;
+  }
   const prefix = 'api/reports/' + current.id + '/versions/' + revision;
   const src = new URL(prefix + '/view?presentation=1', document.baseURI).href;
   if ($('report-frame').src !== src) {
+    const previous = $('report-frame');
+    const frame = previous.cloneNode(false);
+    frame.src = src;
+    // A new browsing context lets us reject messages queued by the old revision.
+    previous.replaceWith(frame);
     resetReportSize();
-    $('report-frame').src = src;
   }
+  if (focusReader) $('report-viewport').focus({ preventScroll: true });
   $('download').href = prefix + '/download';
   showSaves();
   drawList();

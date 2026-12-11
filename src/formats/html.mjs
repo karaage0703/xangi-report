@@ -2,10 +2,10 @@ import { requireValue } from '../errors.mjs';
 export const format = 'html';
 export const mediaType = 'text/html; charset=utf-8';
 export const maxBytes = 2 * 1024 * 1024;
-// Only the optional viewing response receives this measurement bridge. Stored
+// Only the optional viewing response receives this presentation bridge. Stored
 // originals, downloads and the plain view endpoint remain byte-for-byte intact.
-// The sandbox stays opaque; the parent accepts only bounded dimensions from its
-// own frame and never reads or trusts the report DOM.
+// The sandbox stays opaque; the parent accepts bounded dimensions and positions
+// from its own frame without reading the report DOM.
 export function presentation(content) {
   return (
     content +
@@ -49,6 +49,41 @@ export function presentation(content) {
   };
   let queued = false;
   const update = () => { if (queued) return; queued = true; requestAnimationFrame(() => {queued=false;send()}); };
+  const anchorTarget = (fragment) => document.getElementById(fragment) ??
+    Array.from(document.getElementsByName(fragment)).find((element) => element.localName === 'a');
+  const revealFragment = (hash, click) => {
+    const fragment = hash.slice(1);
+    let decoded = fragment;
+    try { decoded = decodeURIComponent(fragment); } catch {}
+    const target = fragment && (anchorTarget(fragment) ?? anchorTarget(decoded));
+    // Reports can use anchors as controls. Leave canceled clicks to their
+    // handlers unless the handler explicitly focused the linked destination.
+    if (click?.defaultPrevented && (!target || document.activeElement !== target)) return;
+    const atTop = !target && (!fragment || decoded.toLowerCase() === 'top');
+    if (!atTop && !target?.getClientRects().length) return;
+    const point = atTop ? { left: 0, top: 0 } : target.getBoundingClientRect();
+    send();
+    parent.postMessage({
+      type: 'xangi-report-fragment', url: location.href,
+      x: Math.max(0, point.left), y: Math.max(0, point.top),
+    }, '*');
+  };
+  // Leave fragment history, focus, and scrolling inside the report to the
+  // browser and existing report handlers. Reveal the destination in the
+  // separate reader scrollport after the click has been dispatched.
+  document.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement);
+    if (!link?.hasAttribute('href') || link.hasAttribute('download') ||
+        (link.target && link.target.toLowerCase() !== '_self')) return;
+    const hashIndex = link.href.indexOf('#');
+    if (hashIndex < 0 || link.href.slice(0, hashIndex) !== location.href.split('#', 1)[0]) return;
+    const hash = link.href.slice(hashIndex);
+    requestAnimationFrame(() => revealFragment(hash, event));
+  }, true);
+  addEventListener('hashchange', () => {
+    if (location.hash) requestAnimationFrame(() => revealFragment(location.hash));
+  });
   addEventListener('load',update);addEventListener('resize',update);
   addEventListener('DOMContentLoaded',() => {
     new ResizeObserver(update).observe(document.body);
