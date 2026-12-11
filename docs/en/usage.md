@@ -12,6 +12,8 @@ Mobile shows the library and reader separately. Use the list/back or header libr
 
 “更新” creates a new revision without deleting earlier ones. Use the version selector to read older content and “HTMLを取得” for the original file. Conflicting updates require reloading. The bundled skill supports generation and registration from conversation.
 
+Opening an older revision shows the revision you are reading and a link to the latest one. Follow the link to switch revisions. In-page links in a report can jump to headings and other destinations.
+
 Large fixed-size HTML fits the reader width by default. Choose “全体表示” in the zoom control to fit both dimensions, or choose 25–200%. When larger than the reader, scroll the content region horizontally and vertically. Viewing adjustments never change stored originals or revisions.
 
 Open “絞り込み・並び順” below search to change stars, archive view, sorting, and classification. It starts collapsed to leave room for reports. Its summary indicates active filters and archive views even while closed.

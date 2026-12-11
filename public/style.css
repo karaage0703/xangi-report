@@ -392,6 +392,17 @@ body.resizing-library #report-frame {
   width: 132px;
   min-height: 44px;
 }
+#revision-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  background: var(--soft);
+  border-radius: 7px;
+  font-size: var(--xangi-font-ui);
+}
 #report-details {
   padding: 12px 4px 4px;
   overflow-wrap: anywhere;

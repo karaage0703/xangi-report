@@ -59,6 +59,7 @@ export function manifestFor(config) {
     schemaVersion: 2,
     id: config.id,
     displayName: config.displayName,
+    icon: 'assets/icon.svg',
     version: config.version,
     entrypoint: 'scripts/xangi-extension',
     runtime: { kind: 'managed-http' },
