@@ -35,6 +35,8 @@ try:
         <h1>調査結果の比較</h1><p>保存したデータを操作して確認できます。</p>
         <svg viewBox="0 0 500 150"><rect id="bar" x="0" y="20" width="180" height="60" fill="#28594a"></rect></svg>
         <button id="calculate">比較値を変更</button><output id="value">180</output><p id="isolation"></p>
+        <a id="external" href="https://EXAMPLE.invalid:443/a/../guide?q=1#start">資料</a>
+        <a id="blank" target="_blank" href="https://example.invalid/other">別資料</a>
         <script>
         document.getElementById('calculate').onclick=()=>{document.getElementById('bar').setAttribute('width','360');document.getElementById('value').textContent='360'};
         let blocked=[];
@@ -59,6 +61,50 @@ try:
         assert not page.locator("body").get_attribute("data-attacked")
         assert page.request.get(base + "/probes").json()["probes"] == 0
         assert page.locator("#report-frame").get_attribute("sandbox") == "allow-scripts"
+        dialog = page.locator("dialog#external-link-dialog")
+        destination = dialog.locator("a#external-link-open")
+        opened, requests = [], []
+        page.context.on("page", lambda tab: opened.append(tab))
+        def block_external(route):
+            requests.append(route.request.url)
+            route.fulfill(status=200, content_type="text/html", body="<title>Destination</title>")
+        page.context.route("https://example.invalid/**", block_external)
+        reader_url = page.url
+        for selector, path in [("#external", "guide?q=1#start"), ("#blank", "other")]:
+            frame.locator(selector).click()
+            expect(dialog).to_be_visible()
+            assert dialog.evaluate("d => d.matches(':modal')")
+            expect(destination).to_be_visible()
+            expect(destination).to_have_attribute("href", "https://example.invalid/" + path)
+            expect(destination).to_have_attribute("target", "_blank")
+            assert {"noopener", "noreferrer"} <= set((destination.get_attribute("rel") or "").split())
+            dialog.locator("button").filter(has_text="キャンセル").click()
+            expect(dialog).to_be_hidden()
+
+        page.evaluate("""() => addEventListener('message', e => {
+            if (e.data === 'links-checked') window.linksChecked = true;
+        })""")
+        frame.locator("body").evaluate("""() => {
+            for (const href of ['javascript:void(0)', 'mailto:test@example.invalid', 'ftp://example.invalid/',
+                                'https://user:password@example.invalid/', location.href]) {
+                parent.postMessage({type:'xangi-report-external-link', url:location.href, href}, '*');
+            }
+            parent.postMessage('links-checked', '*');
+        }""")
+        page.wait_for_function("() => window.linksChecked")
+        expect(dialog).to_be_hidden()
+        assert page.url == reader_url and not opened and not requests
+        frame.locator("#external").click()
+        with page.context.expect_page() as new_tab:
+            destination.click()
+        tab = new_tab.value
+        expect(tab).to_have_title("Destination")
+        assert tab.url == "https://example.invalid/guide?q=1#start"
+        assert tab.evaluate("window.opener === null && document.referrer === ''")
+        assert len(requests) == 1 and page.url == reader_url
+        tab.close()
+        expect(dialog).to_be_hidden()
+        page.context.unroute("https://example.invalid/**", block_external)
         assert page.locator('#report-details').is_hidden()
         assert page.locator('.detail-header').evaluate('h=>h.getBoundingClientRect().height')<=60
         assert page.locator('#report-viewport').evaluate('v=>v.clientHeight/innerHeight')>=0.78
@@ -332,6 +378,7 @@ try:
         browser.close()
     (artifacts / "browser-result.json").write_text(json.dumps({"result": "passed", "checks": [
         "proxied UI with relative paths", "file upload", "interactive SVG and JavaScript", "sandbox parent/storage denial",
+        "external link confirmation, cancellation and non-HTTP(S) rejection",
         "CSP network denial", "original download", "version update and previous version", "star/search",
         "reload retention and viewing while settings are pending", "original HTML loaded into editor",
         "390px list-reader-return", "Notion settings and mock request", "direct-view sandbox",

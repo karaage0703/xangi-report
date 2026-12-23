@@ -68,6 +68,17 @@ export function presentation(content) {
       x: Math.max(0, point.left), y: Math.max(0, point.top),
     }, '*');
   };
+  // Use the bubbling phase so report controls can cancel their own links.
+  window.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey) return;
+    const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement);
+    if (!link || link.hasAttribute('download') || !['https:', 'http:'].includes(link.protocol) ||
+        link.origin === location.origin) return;
+    event.preventDefault();
+    if (event.isTrusted) {
+      parent.postMessage({type:'xangi-report-external-link', url:location.href, href:link.href}, '*');
+    }
+  });
   // Leave fragment history, focus, and scrolling inside the report to the
   // browser and existing report handlers. Reveal the destination in the
   // separate reader scrollport after the click has been dispatched.

@@ -100,6 +100,13 @@ def run(browser, base, engine, mode, width, touch):
         activate(frame.locator("#control"))
         verify_heading(page, frame.locator("#contents"))
         activate(frame.locator("#external"))
+        dialog = page.locator("#external-link-dialog")
+        expect(dialog).to_be_visible()
+        assert dialog.evaluate("el => el.scrollWidth <= el.clientWidth")
+        if revision == 1:
+            page.screenshot(path=str(artifacts / f"{engine}-{mode}-external.png"))
+        activate(dialog.get_by_role("button", name="キャンセル"))
+        expect(dialog).to_be_hidden()
         verify_heading(page, frame.locator("#contents"))
         assert not external
         if revision == 1 and mode == "desktop":
