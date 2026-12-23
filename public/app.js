@@ -296,6 +296,21 @@ function revealReportFragment(frame, x, y) {
     behavior: 'instant',
   });
 }
+const externalDialog = $('external-link-dialog');
+const externalOpen = $('external-link-open');
+externalOpen.onclick = () => externalDialog.close();
+function confirmExternalLink(href) {
+  // Even the active report can send arbitrary messages. Never auto-open a URL
+  // or let a second message replace the destination under the user's pointer.
+  if (document.querySelector('dialog[open]') || !navigator.userActivation?.isActive ||
+      typeof href !== 'string' || href.length > 8192 || !URL.canParse(href)) return;
+  const target = new URL(href);
+  if (!['https:', 'http:'].includes(target.protocol) || target.username || target.password ||
+      target.origin === location.origin) return;
+  $('external-link-url').textContent = target.href;
+  externalOpen.href = target.href;
+  externalDialog.showModal();
+}
 window.addEventListener('message', (event) => {
   const frame = $('report-frame'),
     data = event.data;
@@ -307,6 +322,10 @@ window.addEventListener('message', (event) => {
     typeof data?.url !== 'string' ||
     data.url.split('#', 1)[0] !== frame.src
   ) return;
+  if (data.type === 'xangi-report-external-link') {
+    confirmExternalLink(data.href);
+    return;
+  }
   if (data.type === 'xangi-report-fragment') {
     revealReportFragment(frame, data.x, data.y);
     return;
@@ -537,6 +556,7 @@ function drawDetail() {
   drawList();
 }
 async function select() {
+  externalDialog.close();
   const seq = ++loadNumber,
     pick = selection();
   if (!pick.id) {
@@ -907,6 +927,7 @@ setInterval(async () => {
     document.hidden ||
     $('editor').open ||
     $('settings').open ||
+    externalDialog.open ||
     $('classification-dialog').open
   )
     return;

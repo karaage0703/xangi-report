@@ -497,6 +497,10 @@ dialog {
   max-height: 90dvh;
   padding: 22px;
 }
+#external-link-url {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
 dialog::backdrop {
   background: #0008;
 }
