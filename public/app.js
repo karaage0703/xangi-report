@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const englishDates = /^en(?:-|$)/i.test(navigator.language);
-const dateLocale = englishDates ? navigator.language : 'ja-JP';
+const dateLocale = englishDates ? navigator.language.split('@')[0] : 'ja-JP';
 const dateLabels = englishDates
   ? { created: 'Created: ', updated: 'Updated: ', revision: 'Revision created: ' }
   : { created: '作成日：', updated: '更新日：', revision: '版の作成日時：' };
@@ -64,9 +64,24 @@ function rememberFilters() {
 }
 const pending = new Set(['queued', 'creating', 'sending', 'requested', 'needs_input']);
 const pane = { collapsed: false, width: null };
-let lastReportId = null,
-  resizePointer = null;
+let resizePointer = null;
+function setView(mode) {
+  $('reports').classList.toggle('list', mode === 'list');
+  for (const id of ['cards', 'list']) $(id).setAttribute('aria-pressed', String(id === mode));
+}
+try {
+  if (localStorage.getItem('xangi-report-view') === 'list') setView('list');
+} catch {}
+for (const mode of ['cards', 'list']) {
+  $(mode).onclick = () => {
+    setView(mode);
+    try {
+      localStorage.setItem('xangi-report-view', mode);
+    } catch {}
+  };
+}
 const wideLayout = matchMedia('(min-width: 761px)');
+$('library-options').open = wideLayout.matches;
 try {
   const saved = JSON.parse(localStorage.getItem('xangi-report-layout') || '{}');
   pane.collapsed = saved.collapsed === true;
@@ -85,11 +100,8 @@ function applyPane() {
   layout.style.setProperty('--library-width', width + 'px');
   layout.classList.toggle('library-hidden', wideLayout.matches && pane.collapsed);
   $('library').hidden = wideLayout.matches && pane.collapsed;
-  $('toggle-library').setAttribute(
-    'aria-expanded',
-    String(wideLayout.matches ? !pane.collapsed : !current),
-  );
-  $('toggle-library').disabled = !wideLayout.matches && !current && !lastReportId;
+  $('toggle-library').hidden = !wideLayout.matches;
+  $('toggle-library').setAttribute('aria-expanded', String(!pane.collapsed));
   $('resize-library').setAttribute('aria-valuemax', String(max));
   $('resize-library').setAttribute('aria-valuenow', String(width));
   $('resize-library').setAttribute('aria-valuetext', width + 'px');
@@ -110,7 +122,7 @@ $('toggle-library').onclick = () => {
     pane.collapsed = !pane.collapsed;
     persistPane();
     applyPane();
-  } else navigate(current ? null : lastReportId);
+  }
 };
 $('close-library').onclick = () => {
   pane.collapsed = true;
@@ -178,6 +190,7 @@ $('resize-library').addEventListener('keydown', (event) => {
 });
 new ResizeObserver(applyPane).observe(document.querySelector('.layout'));
 wideLayout.addEventListener('change', () => {
+  $('library-options').open = wideLayout.matches;
   endResize(true);
   applyPane();
 });
@@ -395,12 +408,13 @@ function drawList(filters = {}) {
       (!$('tag-filter').value || r.tags.includes($('tag-filter').value)) &&
       [r.title, r.project, r.category, ...r.tags].join(' ').toLowerCase().includes(query),
   );
-  const filtered = starred || $('category-filter').value || $('tag-filter').value;
+  const filtered = query || starred || $('category-filter').value || $('tag-filter').value;
   const archive = $('archive-filter').selectedOptions[0].textContent;
   $('filter-state').textContent =
     (filtered ? '（絞り込み中）' : '') +
     ($('archive-filter').value !== 'active' ? '・' + archive : '');
   $('count').textContent = visible.length + '件';
+  $('empty').hidden = reports.length !== 0;
   $('reports').replaceChildren();
   for (const r of visible) {
     const button = document.createElement('button');
@@ -413,20 +427,27 @@ function drawList(filters = {}) {
       (r.project ? r.project + ' / ' : '') + '第' + r.revision + '版';
     const dates = document.createElement('span');
     dates.textContent = reportDates(r);
-    const classification = document.createElement('span');
-    classification.textContent =
-      (r.category || '未分類') +
-      (r.tags.length ? ' / ' + r.tags.map((tag) => '#' + tag).join(' ') : '');
-    button.append(title, meta, dates, classification);
+    const cover = document.createElement('span');
+    cover.className = 'cover';
+    const category = document.createElement('small');
+    category.textContent = r.category || '未分類';
+    cover.append(category, title);
+    const info = document.createElement('span');
+    info.className = 'info';
+    if (r.tags.length) {
+      const tags = document.createElement('span');
+      tags.textContent = r.tags.map((tag) => '#' + tag).join(' ');
+      info.append(tags);
+    }
+    info.append(meta, dates);
+    button.append(cover, info);
     button.onclick = () => navigate(r.id);
     $('reports').append(button);
   }
-  if (!visible.length) {
+  if (!visible.length && reports.length) {
     const empty = document.createElement('p');
     empty.className = 'muted';
-    empty.textContent = reports.length
-      ? '一致するレポートがありません'
-      : 'まだレポートはありません';
+    empty.textContent = '一致するレポートがありません';
     $('reports').append(empty);
   }
 }
@@ -489,9 +510,8 @@ function drawDetail() {
     return;
   }
   document.querySelector('.layout').classList.add('reading');
-  lastReportId = current.id;
   applyPane();
-  $('empty').hidden = true;
+  $('catalog').hidden = true;
   $('detail').hidden = false;
   $('report-title').textContent = current.title;
   $('report-title').title = current.title;
@@ -566,7 +586,7 @@ async function select() {
     current = null;
     $('report-frame').removeAttribute('src');
     $('detail').hidden = true;
-    $('empty').hidden = false;
+    $('catalog').hidden = false;
     document.querySelector('.layout').classList.remove('reading');
     applyPane();
     drawList();
@@ -643,12 +663,16 @@ $('edit-button').onclick = async () => {
   }
 };
 $('back-button').onclick = () => navigate(null);
-$('search').oninput = () => drawList();
-$('starred').onchange = () => drawList();
+function applyFilters() {
+  if (current) navigate(null);
+  drawList();
+}
+$('search').oninput = applyFilters;
+$('starred').onchange = applyFilters;
 for (const id of ['category-filter', 'tag-filter', 'archive-filter'])
   $(id).onchange = () => {
     rememberFilters();
-    drawList();
+    applyFilters();
   };
 $('sort').onchange = async () => {
   rememberFilters();
@@ -663,8 +687,9 @@ $('clear-filters').onclick = () => {
   $('tag-filter').value = '';
   $('search').value = '';
   $('starred').checked = false;
+  $('archive-filter').value = 'active';
   rememberFilters();
-  drawList();
+  applyFilters();
 };
 $('classify-button').onclick = () => {
   showReportDetails(false);

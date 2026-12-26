@@ -55,9 +55,9 @@ Saving results must match request ID, session ID, content revision, and callback
 
 On startup, the UI requests settings, the report list, and the selected report's metadata in parallel. The iframe loads the selected HTML revision for viewing. The editor fetches the original HTML when the user opens it.
 
-The reader header uses one line. Source metadata and editing actions start collapsed. Long titles are truncated in the toolbar and available in full in the details panel. Expanding the reader temporarily hides the top menu and library without changing stored layout preferences. Desktop/mobile verification covers opening details, performing actions, closing them to read, and restoring the normal view.
+The reader header uses one line. Source metadata and editing actions start collapsed. Long titles are truncated in the toolbar and available in full in the details panel. Expanding the reader temporarily hides the top menu and filter sidebar without changing stored layout preferences. Desktop/mobile verification covers opening details, performing actions, closing them to read, and restoring the normal view.
 
-Neutral surfaces, a blue accent, system fonts, and light/dark themes support a desktop library/reader and separate mobile screens. The library collapses and resizes while preserving reader space. Controls have labels, visible focus, touch-sized targets, status/errors, and retained input. Shared host navigation is not duplicated. Management code does not edit report DOM.
+Neutral surfaces, a blue accent, system fonts, and light/dark themes support the catalog and reader in the main area. Both cards and list rows use metadata only. Filters appear in a collapsible, resizable sidebar on desktop and above the catalog on mobile. Controls have labels, visible focus, touch-sized targets, status/errors, and retained input. Shared host navigation is not duplicated. Management code does not edit report DOM.
 
 ## Verification scope
 
