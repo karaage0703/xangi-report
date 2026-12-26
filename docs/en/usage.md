@@ -6,9 +6,9 @@ English | [日本語](../usage.md)
 
 Open xangi-report from xangi's extensions. Choose “HTMLを追加” to select a file or paste HTML, review metadata, and save. Use a self-contained UTF-8 HTML file up to 2 MiB, including CSS, images, and required libraries. JavaScript is enabled.
 
-On desktop, the library is on the left and the reader on the right. The header library button and the library close button hide/show it. Drag the separator, or focus it with Tab and use Left/Right (Shift for larger steps), Home/End, or double-click to reset. Escape cancels a drag. Width and collapse preferences persist in this browser and are clamped to preserve reader space.
+On desktop, use the header button to toggle the filter sidebar. Drag the separator, or focus it with Tab and use Left/Right (Shift for larger steps), Home/End, or double-click to reset. Escape cancels a drag. Width and collapse preferences persist in this browser and are clamped to preserve reader space.
 
-Mobile shows the library and reader separately. Use the list/back or header library button to switch. Desktop width preferences are preserved but the separator is hidden.
+Choose cards or a list above the reports. The browser remembers your choice. On mobile, cards appear in two columns below the filters. Open a report and use “一覧へ” to return.
 
 “更新” creates a new revision without deleting earlier ones. Use the version selector to read older content and “HTMLを取得” for the original file. Conflicting updates require reloading. The bundled skill supports generation and registration from conversation.
 
@@ -18,7 +18,7 @@ Select an external HTTP or HTTPS link to review its URL. Choose “新しいタ�
 
 Large fixed-size HTML fits the reader width by default. Choose “全体表示” in the zoom control to fit both dimensions, or choose 25–200%. When larger than the reader, scroll the content region horizontally and vertically. Viewing adjustments never change stored originals or revisions.
 
-Open “絞り込み・並び順” below search to change stars, archive view, sorting, and classification. It starts collapsed to leave room for reports. Its summary indicates active filters and archive views even while closed.
+Use “条件を選択” below search to filter by star, archive status, category, and tag. It starts open on desktop and collapsed on mobile. Change the sort order above the reports.
 
 
 ## Sorting and archiving
@@ -43,7 +43,7 @@ The extension does not automatically scan all history. Bulk imports are separate
 
 Set one category (60 characters) and up to 20 tags (40 characters each) at creation or through “分類”. An empty category is uncategorized. Classification edits do not create HTML revisions or trigger automatic Notion saving. Existing categories are offered as suggestions and conflicts are detected.
 
-Combine category, tag, star, and search filters. Search includes classification names. Filters persist in this browser; clear them with the reset button. Hierarchies and bulk renaming are not implemented.
+Combine category, tag, star, and search filters. Search includes classification names. Category, tag, and archive selections persist in this browser; clear them with the reset button. Hierarchies and bulk renaming are not implemented.
 
 ## Notion saving
 

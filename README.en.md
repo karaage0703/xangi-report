@@ -10,13 +10,12 @@ A xangi extension for saving HTML reports created in conversation and reading th
 
 ## Features
 
-- Add HTML, import previous artifacts, and retain originals and previous revisions.
-- Run interactive JavaScript charts, filters, and calculations inside a sandbox separated from management UI.
-- One category and multiple tags, with search, stars, and classification filters.
-- Hide/show the library and resize it by dragging or keyboard. Preferences persist in the browser.
-- Sort by update time, creation time, or title; archive reports and restore them.
-- Fit large HTML to width or page, change zoom, and scroll in both directions.
-- Optional manual or automatic Notion saving through a selected xangi agent and user-owned saving skill.
+- Import HTML or past artifacts and keep originals and previous revisions.
+- Switch between cards and a list and sort by update date, creation date, or title.
+- Search by keyword and filter by category, tag, or star.
+- Zoom in or out and interact with charts and calculators.
+- Archive reports and restore them when needed.
+- Save to Notion manually or automatically.
 
 ## Quickstart
 

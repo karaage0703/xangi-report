@@ -25,7 +25,7 @@ try:
                 page.locator('#library-options > summary').click()
         expect(page).to_have_title('xangi-report')
         assert page.locator('.topbar').bounding_box()['height'] <= 60
-        assert not page.locator('#library-options').evaluate('e=>e.open')
+        assert page.locator('#library-options').evaluate('e=>e.open')
         def reader_tools():
             if page.locator('#report-details').is_hidden():
                 page.get_by_role('button',name='詳細・操作',exact=True).click()
@@ -119,15 +119,15 @@ try:
         assert page.locator('#report-details').is_hidden()
         page.screenshot(path=str(artifacts / "desktop-reader.png"))
         # The library can close without losing the selected report.
-        page.get_by_role("button", name="一覧を閉じる", exact=True).click()
+        page.get_by_role("button", name="閉じる", exact=True).click()
         assert page.locator("#library").is_hidden()
         assert page.locator("#toggle-library").get_attribute("aria-expanded") == "false"
         frame.get_by_role("button", name="比較値を変更").click()
         page.reload()
         frame.get_by_role("button", name="比較値を変更").wait_for()
         assert page.locator("#library").is_hidden()
-        page.get_by_role("button", name="一覧", exact=True).click()
-        handle=page.get_by_role("separator", name="一覧の幅", exact=True)
+        page.get_by_role("button", name="絞り込み", exact=True).click()
+        handle=page.get_by_role("separator", name="絞り込みの幅", exact=True)
         handle.focus(); page.keyboard.press("ArrowRight")
         assert int(handle.get_attribute("aria-valuenow")) == 300
         box=handle.bounding_box()
@@ -137,7 +137,7 @@ try:
         held_settings = []
         page.route("**/api/settings", lambda route: held_settings.append(route), times=1)
         page.reload(wait_until="commit")
-        page.locator("#reports .report-row").wait_for(timeout=3000)
+        page.locator("#reports .report-row").wait_for(state="attached", timeout=3000)
         frame.get_by_role("button", name="比較値を変更").wait_for(timeout=3000)
         assert len(held_settings) == 1
         held_settings[0].continue_()
@@ -170,13 +170,16 @@ try:
         library_options()
         page.locator("#starred").check()
         page.locator("#search").fill("一致しない")
-        assert page.get_by_text("一致するレポートがありません").is_visible()
+        expect(page.get_by_text("一致するレポートがありません")).to_be_visible()
         page.locator("#search").fill("")
+        page.locator("#reports .report-row").click()
+        reader_tools();page.locator("#version").select_option("1")
+        frame.get_by_role("button", name="比較値を変更").wait_for()
         page.reload()
         frame.get_by_role("button", name="比較値を変更").wait_for()
         # Browser Back traverses report/variant selections without mutating data.
         page.set_viewport_size({"width": 390, "height": 844})
-        assert page.get_by_role("separator", name="一覧の幅", exact=True).is_hidden()
+        assert page.get_by_role("separator", name="絞り込みの幅", exact=True).is_hidden()
         page.screenshot(path=str(artifacts / "mobile-reader.png"))
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_role("button", name="一覧へ").click()
@@ -251,7 +254,7 @@ try:
         direct_ui=browser.new_page()
         direct_ui.goto(base+'/api/extensions/xangi-report/service/ui')
         direct_ui.locator('#reports .report-row').first.wait_for()
-        direct_ui.get_by_role('button',name='一覧を閉じる',exact=True).click()
+        direct_ui.get_by_role('button',name='閉じる',exact=True).click()
         assert direct_ui.locator('#library').is_hidden()
         # Large fixed-size originals remain unmodified and can be fitted or
         # scrolled, even when their own document disables scrolling.

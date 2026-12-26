@@ -12,8 +12,8 @@
       <div class="title-group">
         <button
           id="toggle-library"
-          aria-label="一覧"
-          title="一覧を開閉"
+          aria-label="絞り込み"
+          title="絞り込みを開閉"
           aria-controls="library"
           aria-expanded="true"
         >
@@ -41,15 +41,15 @@
     </header>
     <p id="notice" role="status" aria-live="polite"></p>
     <main class="layout">
-      <aside id="library" aria-label="レポート一覧">
+      <aside id="library" aria-label="絞り込み">
         <div class="library-heading">
-          <h2>一覧</h2>
-          <button id="close-library" class="desktop-only" type="button">一覧を閉じる</button>
+          <h2>絞り込み</h2>
+          <button id="close-library" class="desktop-only" type="button">閉じる</button>
         </div>
         <label for="search">レポートを探す</label
         ><input type="search" id="search" placeholder="タイトル・案件名" />
         <details id="library-options">
-          <summary>絞り込み・並び順<span id="filter-state"></span></summary>
+          <summary>条件を選択<span id="filter-state"></span></summary>
           <label class="check"><input type="checkbox" id="starred" />スター付きだけ</label>
           <div class="list-controls">
             <label
@@ -59,6 +59,41 @@
                 <option value="all">すべて</option>
               </select></label
             >
+          </div>
+          <div id="classification-filters">
+            <label for="category-filter">カテゴリ</label
+            ><select id="category-filter">
+              <option value="">すべて</option>
+            </select>
+            <label for="tag-filter">タグ</label
+            ><select id="tag-filter">
+              <option value="">すべて</option>
+            </select>
+            <button id="clear-filters" type="button">絞り込みを解除</button>
+          </div>
+        </details>
+      </aside>
+      <div
+        id="resize-library"
+        role="separator"
+        tabindex="0"
+        aria-label="絞り込みの幅"
+        aria-controls="library"
+        aria-orientation="vertical"
+        aria-valuemin="220"
+        aria-valuemax="600"
+        aria-valuenow="290"
+      ></div>
+      <section id="reader" aria-label="レポート閲覧">
+        <div id="catalog">
+          <div class="catalog-heading">
+            <h2>レポート一覧 <span id="count" class="muted" aria-live="polite"></span></h2>
+            <div class="modes" role="group" aria-label="表示形式">
+              <button id="cards" aria-pressed="true">カード</button>
+              <button id="list" aria-pressed="false">リスト</button>
+            </div>
+          </div>
+          <div class="ordering">
             <label
               >並び順<select id="sort">
                 <option value="updated_desc">更新日が新しい順</option>
@@ -69,43 +104,17 @@
               </select></label
             >
           </div>
-          <details id="classification-filters" open>
-            <summary>分類で絞り込む</summary>
-            <label for="category-filter">カテゴリ</label
-            ><select id="category-filter">
-              <option value="">すべて</option>
-            </select>
-            <label for="tag-filter">タグ</label
-            ><select id="tag-filter">
-              <option value="">すべて</option>
-            </select>
-            <button id="clear-filters" type="button">絞り込みを解除</button>
-          </details>
-        </details>
-        <p id="count" class="muted"></p>
-        <div id="reports" class="reports"></div>
-      </aside>
-      <div
-        id="resize-library"
-        role="separator"
-        tabindex="0"
-        aria-label="一覧の幅"
-        aria-controls="library"
-        aria-orientation="vertical"
-        aria-valuemin="220"
-        aria-valuemax="600"
-        aria-valuenow="290"
-      ></div>
-      <section id="reader" aria-label="レポート閲覧">
-        <div id="empty" class="empty">
-          <h2>レポートを手元に。</h2>
-          <p>作成したHTMLを保存して、ここから読み返せます。</p>
-          <button id="empty-add" class="primary">最初のHTMLを追加</button>
+          <div id="reports" class="reports"></div>
+          <div id="empty" class="empty" hidden>
+            <h2>レポートを手元に。</h2>
+            <p>作成したHTMLを保存して、ここから読み返せます。</p>
+            <button id="empty-add" class="primary">最初のHTMLを追加</button>
+          </div>
         </div>
         <div id="detail" hidden>
           <div class="detail-header">
             <div class="reading-toolbar">
-              <button id="back-button" class="mobile-only" aria-label="一覧へ" title="一覧へ">
+              <button id="back-button" aria-label="一覧へ" title="一覧へ">
                 ←
               </button>
               <h2 id="report-title"></h2>

@@ -17,7 +17,15 @@ def check_sort(page, artifacts, locale):
     expect(sort).to_have_value("updated_desc")
     expect(titles).to_have_text([original, newer])
 
-    page.get_by_text("絞り込み・並び順", exact=True).click()
+    page.screenshot(path=artifacts / f"{locale}-cards.png")
+    rows = page.locator("#reports .report-row")
+    assert rows.first.bounding_box()["x"] < rows.last.bounding_box()["x"]
+    page.get_by_role("button", name="リスト", exact=True).click()
+    page.reload()
+    expect(page.locator("#list")).to_have_attribute("aria-pressed", "true")
+    expect(titles).to_have_text([original, newer])
+    assert rows.first.bounding_box()["y"] < rows.last.bounding_box()["y"]
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     for value, label, order in (
         ("created_desc", "作成日が新しい順", [newer, original]),
         ("created_asc", "作成日が古い順", [original, newer]),
@@ -32,7 +40,7 @@ def check_sort(page, artifacts, locale):
         assert listing.value.ok
         expect(sort).to_have_value(value)
         expect(titles).to_have_text(order)
-    page.locator("#library").screenshot(path=artifacts / f"{locale}-sort.png")
+    page.screenshot(path=artifacts / f"{locale}-sort.png")
 
 
 def check_dates(browser, ui, artifacts, locale, timezone, width, dates, revision_dates):
@@ -59,9 +67,11 @@ def check_dates(browser, ui, artifacts, locale, timezone, width, dates, revision
         for date in dates:
             expect(metadata).to_contain_text(date)
         page.locator("#report-details").screenshot(path=artifacts / f"{locale}-details.png")
-        if width < 761:
-            page.get_by_role("button", name="一覧へ").click()
-            expect(row).to_be_visible()
+        page.get_by_role("button", name="一覧へ").click()
+        expect(row).to_be_visible()
+        expect(page.locator("#list")).to_have_attribute("aria-pressed", "true")
+        page.locator("#cards").click()
+        expect(page.locator("#cards")).to_have_attribute("aria-pressed", "true")
     finally:
         page.close()
 
